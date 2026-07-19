@@ -2,10 +2,13 @@
 
 class Program
 {
+    const string Title = "PROFESSIONAL CONSOLE CALCULATOR";
+    const int BoxWidth = 52;
+
     static void Main()
     {
-        bool continueCalculating = true;
-        while (continueCalculating)
+        bool running = true;
+        while (running)
         {
             DisplayMenu();
             string? input = Console.ReadLine();
@@ -13,88 +16,92 @@ class Program
 
             if (choice == "5")
             {
-                continueCalculating = false;
-                continue;
+                PrintSeparator();
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                Console.WriteLine("|  Thank you for using the calculator. Goodbye!    |");
+                Console.ResetColor();
+                PrintSeparator();
+                break;
             }
 
             char operation = '\0';
-            bool validChoice = false;
+            bool valid = false;
             switch (choice)
             {
-                case "1":
-                    operation = '+';
-                    validChoice = true;
-                    break;
-                case "2":
-                    operation = '-';
-                    validChoice = true;
-                    break;
-                case "3":
-                    operation = '*';
-                    validChoice = true;
-                    break;
-                case "4":
-                    operation = '/';
-                    validChoice = true;
-                    break;
+                case "1": operation = '+'; valid = true; break;
+                case "2": operation = '-'; valid = true; break;
+                case "3": operation = '*'; valid = true; break;
+                case "4": operation = '/'; valid = true; break;
                 default:
-                    Console.WriteLine("Invalid choice. Please enter a number between 1 and 5.");
-                    validChoice = false;
-                    break;
+                    PrintError("Invalid choice. Please select a number between 1 and 5.");
+                    continue;
             }
 
-            if (!validChoice)
-            {
-                continue;
-            }
-
-            double num1 = GetNumberInput("Enter first number: ");
-            double num2 = GetNumberInput("Enter second number: ");
+            double num1 = GetNumberInput("  Enter the first number  : ");
+            double num2 = GetNumberInput("  Enter the second number : ");
             double result = Calculate(num1, num2, operation);
-            DisplayResult(result);
+            DisplayResult(num1, num2, operation, result);
         }
     }
 
     static void DisplayMenu()
     {
-        Console.WriteLine("Simple Calculator");
-        Console.WriteLine("=================");
-        Console.WriteLine("Choose an operation:");
-        Console.WriteLine("1. Addition (+)");
-        Console.WriteLine("2. Subtraction (-)");
-        Console.WriteLine("3. Multiplication (*)");
-        Console.WriteLine("4. Division (/)");
-        Console.WriteLine("5. Exit");
-        Console.Write("Enter your choice (1-5): ");
-        Console.Out.Flush();
+        Console.Clear();
+        PrintSeparator();
+        Console.ForegroundColor = ConsoleColor.Green;
+        int inner = BoxWidth - 2;
+        int left = (inner - Title.Length) / 2;
+        if (left < 1) left = 1;
+        string centered = Title.PadLeft(left + Title.Length).PadRight(inner);
+        Console.WriteLine($"|{centered}|");
+        Console.ResetColor();
+        PrintSeparator();
+        Console.WriteLine("|  Please choose an operation:                        |");
+        Console.WriteLine("|                                                    |");
+        Console.WriteLine("|    [1]  Addition         (+)                       |");
+        Console.WriteLine("|    [2]  Subtraction      (-)                       |");
+        Console.WriteLine("|    [3]  Multiplication   (*)                       |");
+        Console.WriteLine("|    [4]  Division         (/)                       |");
+        Console.WriteLine("|    [5]  Exit                                      |");
+        Console.WriteLine("|                                                    |");
+        PrintSeparator();
+        Console.ForegroundColor = ConsoleColor.Yellow;
+        Console.Write("  Your choice (1-5): ");
+        Console.ResetColor();
+    }
+
+    static void PrintSeparator()
+    {
+        Console.WriteLine(new string('+', BoxWidth));
     }
 
     static double GetNumberInput(string prompt)
     {
         double number;
-        bool validInput;
+        bool valid;
         do
         {
+            Console.ForegroundColor = ConsoleColor.Yellow;
             Console.Write(prompt);
-            Console.Out.Flush();
-            string? numInput = Console.ReadLine();
-            validInput = double.TryParse(numInput, out number);
-            if (!validInput)
+            Console.ResetColor();
+            string? raw = Console.ReadLine();
+            valid = double.TryParse(raw, out number);
+            if (!valid)
             {
-                Console.WriteLine("Invalid input. Please enter a valid number.");
+                PrintError("  Invalid input. Please enter a valid number.");
             }
-        } while (!validInput);
+        } while (!valid);
         return number;
     }
 
-    static double Calculate(double num1, double num2, char operation)
+    static double Calculate(double a, double b, char op)
     {
-        return operation switch
+        return op switch
         {
-            '+' => Add(num1, num2),
-            '-' => Subtract(num1, num2),
-            '*' => Multiply(num1, num2),
-            '/' => Divide(num1, num2),
+            '+' => Add(a, b),
+            '-' => Subtract(a, b),
+            '*' => Multiply(a, b),
+            '/' => Divide(a, b),
             _ => throw new ArgumentException("Invalid operation"),
         };
     }
@@ -106,14 +113,36 @@ class Program
     {
         if (b == 0)
         {
-            Console.WriteLine("Error: Division by zero.");
+            PrintError("  Division by zero is undefined. Returning 0.");
             return 0;
         }
         return a / b;
     }
 
-    static void DisplayResult(double result)
+    static void DisplayResult(double a, double b, char op, double result)
     {
-        Console.WriteLine($"Result: {result}");
+        int inner = BoxWidth - 2;
+        string expression = $"  {a} {op} {b} = {result}";
+        if (expression.Length > inner)
+        {
+            expression = expression.Substring(0, inner);
+        }
+        else
+        {
+            expression = expression.PadRight(inner);
+        }
+        PrintSeparator();
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.WriteLine($"|{expression}|");
+        Console.ResetColor();
+        PrintSeparator();
+        Console.WriteLine();
+    }
+
+    static void PrintError(string message)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine(message);
+        Console.ResetColor();
     }
 }
